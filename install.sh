@@ -130,7 +130,10 @@ pkg_install() {
 	local p missing=()
 	# A guest install on a shared account (NO_SYSTEM_PACKAGES=1) leaves system packages alone
 	if [[ -n "${NO_SYSTEM_PACKAGES:-}" ]]; then
-		for p in "$@"; do have "$p" || missing+=("$p"); done
+		# Installed means the package where dpkg can tell (ca-certificates is no command), else the command
+		for p in "$@"; do
+			if [[ "$os" == apt ]]; then dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p"); else have "$p" || missing+=("$p"); fi
+		done
 		[[ ${#missing[@]} -eq 0 ]] && skip "packages: $*" ||
 			printf '    note NO_SYSTEM_PACKAGES: not installing %s (ask an admin, or do without)\n' "${missing[*]}"
 		return 0
@@ -311,7 +314,8 @@ for s in "${steps[@]}"; do
 	esac
 done
 
-[[ -n "$DRY_RUN" ]] || {
+# Not for a guest install (NO_SYSTEM_PACKAGES): the login shell is not ours to change there
+[[ -n "$DRY_RUN" || -n "${NO_SYSTEM_PACKAGES:-}" ]] || {
 	have zsh && [[ "$(basename "${SHELL:-}")" != zsh ]] && [[ " ${steps[*]} " == *" zsh "* ]] &&
 		printf '\nzsh is installed but not your login shell: chsh -s "%s"\n' "$(command -v zsh)"
 }
