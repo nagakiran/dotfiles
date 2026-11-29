@@ -4,6 +4,13 @@
 # Shared by bash and zsh (.zshrc sources it). Machine- or person-specific additions go in
 # ~/.config/shell/local.d/*.sh, sourced at the end, so this file stays the same everywhere.
 
+# Interactive shells only. bash also reads this file for `ssh host command`, where it would only
+# slow every remote command down and print stty errors (and could break scp).
+case $- in
+	*i*) ;;
+	*) return ;;
+esac
+
 # OSTYPE -> [linux-android|darwin|linux-gnu]
 # linx-gnu for both CentOS|Ubuntu
 # cat /etc/os-release
@@ -116,7 +123,7 @@ export EDITOR=nvim
 
 #Disable Ctrl-S/Ctrl-Q mappings such that they can be re-mapped like in Screen for switching windows
 # [ ] Cross-check if needed for zsh
-[ -n "$BASH" ] && stty -ixon
+[ -n "$BASH" ] && [ -t 0 ] && stty -ixon
 # export IGNOREEOF=1        #To ignore Ctrl-D generally which will logout
 # It's executing while sourcing .bashrc because of command substituion??
 # alias git-root='cd $(git rev-parse --show-cdup)'
@@ -128,9 +135,11 @@ if [ -f ~/custom/.bashrc ]; then
 fi
 
 # Not need to load in zsh as enabled "nvm" plugin in ohMyzsh
+# zsh sets NVM_DIR (and lazy-loads nvm) before sourcing this file; bash needs the default here
+[ -n "$BASH" ] && export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 [ -n "$BASH" ] && [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -n "$BASH" ] && if command_exists nvm; then
-	export NVM_DIR="$HOME/.nvm"
+	export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 	[ -n "$BASH" ] && [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 	# Lets keep nvm alias default as 18 and re-visit whenever needed adding conditionals
 	# It's printing a console error message and why to mark it as default for every shell
@@ -157,7 +166,7 @@ done
 export LUA_PATH="$HOME/.luarocks/share/lua/5.1/?.lua;$HOME/.luarocks/share/lua/5.1/?/init.lua;/usr/local/Cellar/luarocks/3.0.1/share/lua/5.1/?.lua;/usr/local/share/lua/5.1/?.lua;/usr/local/share/lua/5.1/?/init.lua;/usr/local/lib/lua/5.1/?.lua;/usr/local/lib/lua/5.1/?/init.lua;./?.lua;./?/init.lua"
 export LUA_CPATH="$HOME/.luarocks/lib/lua/5.1/?.so;/usr/local/lib/lua/5.1/?.so;/usr/local/lib/lua/5.1/loadall.so;./?.so"
 # Tweak the path to access go binaries
-export PATH=$HOME/go/bin:$HOME/.luarocks/bin:$PATH
+export PATH=${GOPATH:-$HOME/go}/bin:$HOME/.luarocks/bin:$PATH
 
 #Perl executables [Add back listing the perl utilities needed]
 # export PATH=$PATH:'/usr/local/Cellar/perl/5.28.1/bin'
@@ -196,7 +205,7 @@ export PATH="$HOME/.serverless/bin:$PATH"
 
 # We shouldn't be using pyenv at the global level..else default python is loading from shim??
 # https://github.com/pyenv/pyenv-virtualenv
-export PATH="$HOME/.pyenv/bin:$PATH"
+export PATH="${PYENV_ROOT:-$HOME/.pyenv}/bin:$PATH"
 # Cache pyenv init output — regenerates when pyenv binary changes
 # pyenv virtualenv-init is intentionally excluded: its _pyenv_virtualenv_hook
 # runs `pyenv sh-activate` after every command, adding ~4s per prompt.
@@ -307,20 +316,21 @@ fi
 # 	export PATH="$HOME/.rbenv/bin:$PATH"
 # fi
 # Most of the tools refer this environment variable to look for config files, setting it to be consistent across Linux/Mac
-export XDG_CONFIG_HOME=~/.config
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 # Disabling logging thats needed for profiling
 # set +x
 # exec 2>&3 3>&-
-[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+[ -f "${CARGO_HOME:-$HOME/.cargo}/env" ] && . "${CARGO_HOME:-$HOME/.cargo}/env"
 
 # Machine- or person-specific layers (a private dotfiles overlay links its files here).
 # *.sh runs in bash and zsh; .zshrc additionally sources local.d/*.zsh at its end.
 # Listed rather than globbed: an unmatched glob is an error in zsh, which sources this file too.
-if [ -d "$HOME/.config/shell/local.d" ]; then
-	for _local_rc in $(command ls -1 "$HOME/.config/shell/local.d" 2>/dev/null | grep '\.sh$'); do
+_local_dir="$XDG_CONFIG_HOME/shell/local.d"
+if [ -d "$_local_dir" ]; then
+	for _local_rc in $(command ls -1 "$_local_dir" 2>/dev/null | grep '\.sh$'); do
 		# shellcheck source=/dev/null
-		[ -f "$HOME/.config/shell/local.d/$_local_rc" ] && source "$HOME/.config/shell/local.d/$_local_rc"
+		[ -f "$_local_dir/$_local_rc" ] && source "$_local_dir/$_local_rc"
 	done
 fi
-unset _local_rc
+unset _local_rc _local_dir

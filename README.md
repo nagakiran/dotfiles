@@ -6,10 +6,19 @@ Shell, tmux, git, tig and yazi configuration that works on any machine: macOS, U
 
 ```sh
 git clone https://github.com/nagakiran/dotfiles ~/dotfiles
-~/dotfiles/install.sh all     # oh-my-zsh + powerlevel10k + fzf-tab, then the symlinks
+~/dotfiles/install.sh all     # deps, zsh, links, tmux
 ```
 
-`install.sh links` only makes the symlinks listed in `links.txt`. It never replaces a real file: move the file aside (or turn its contents into a `local.d` file, below) and rerun. `DRY_RUN=1` shows what it would do. Every step is idempotent.
+| Step | What it does |
+|---|---|
+| `deps` | zsh, tmux, tig, jq, bc, git-lfs and qpdf from Homebrew or apt (`--no-install-recommends`, and `NEEDRESTART_MODE=l` so apt never restarts a server's services). On Linux also fzf 0.53+ (a `~/.fzf` clone, apt's is too old), zoxide and yazi + `ya` (static release builds) into `~/.local/bin`. On macOS a tool already on `PATH` counts as installed. |
+| `zsh` | oh-my-zsh, the powerlevel10k theme and the fzf-tab plugin |
+| `links` | the symlinks in `links.txt`, plus an empty `~/.gitconfig` if there is none |
+| `tmux` | tpm and every `@plugin` in `.tmux.conf`, cloned directly (no tmux server is started or reloaded), and tmux-fingers' binary unless one is on `PATH` |
+
+`links` never replaces a real file: move it aside and rerun. Lines from an old `~/.bashrc` that only that machine needs (a PATH entry, an envman or krew hook) belong in a `local.d` file (below). `DRY_RUN=1` shows what any step would do, and every step is idempotent. `install.sh` does not change your login shell; it prints the `chsh` command when zsh is not it.
+
+Neovim and what it needs (Node, pyenv, tree-sitter, Go) are installed by the nvim repo's `scripts/install-deps.sh`, or remotely by its `:RemoteSetup`.
 
 ## Layout
 
@@ -22,6 +31,10 @@ git clone https://github.com/nagakiran/dotfiles ~/dotfiles
 | `.tmux.conf`, `.tigrc`, `.config/yazi`, `.bc`, `.bcrc`, `.jq`, `.agignore` | Tool configs |
 
 Optional tools are skipped when missing (zoxide, gcloud, nvm, pyenv, MacVim), so a fresh box starts without errors.
+
+## Installing out of the way
+
+The shell files take their locations from the usual variables when set (`XDG_CONFIG_HOME`, `ZDOTDIR`, `ZSH`, `NVM_DIR`, `PYENV_ROOT`, `GOPATH`, `CARGO_HOME`, `TMUX_PLUGIN_MANAGER_PATH`), and `install.sh` installs wherever `HOME` points, with `NO_SYSTEM_PACKAGES=1` leaving brew/apt alone. Together these allow a private copy on an account other people share, without touching that account's own config; my Neovim config's `:RemoteDotfiles!` does exactly that.
 
 ## Machine-specific and private additions
 

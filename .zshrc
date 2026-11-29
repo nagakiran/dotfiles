@@ -17,7 +17,7 @@ export DOTFILES="${DOTFILES:-${${(%):-%x}:A:h}}"
 # Disable 'Would you like to check for updates' prompt
 # DISABLE_AUTO_UPDATE="true"
 # Path to your Oh My Zsh installation.
-export ZSH="$HOME/.oh-my-zsh"
+export ZSH="${ZSH:-$HOME/.oh-my-zsh}"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time Oh My Zsh is loaded, in which case,
@@ -99,7 +99,7 @@ plugins=(git vi-mode fzf-tab fzf)
 # nvm setup — lazy-loads nvm CLI but eagerly adds default node bin to PATH
 # The eager PATH addition ensures node/npm/npx work in non-interactive shells
 # (e.g., Claude Code's Bash tool) without needing the lazy-load shell functions.
-export NVM_DIR="$HOME/.nvm"
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 if [[ -f "$NVM_DIR/alias/default" ]]; then
   _nvm_ver=$(< "$NVM_DIR/alias/default")
   while [[ -f "$NVM_DIR/alias/$_nvm_ver" ]]; do
@@ -153,7 +153,7 @@ yarn() { _nvm_lazy_load; command yarn "$@"; }
 # fzf keybindings handled by oh-my-zsh fzf plugin above
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+[[ ! -f "${ZDOTDIR:-$HOME}/.p10k.zsh" ]] || source "${ZDOTDIR:-$HOME}/.p10k.zsh"
 
 # https://unix.stackexchange.com/questions/555619/invoking-external-editor-from-vi-command-line-editing-mode-in-zsh
 autoload edit-command-line
@@ -164,7 +164,7 @@ bindkey -M vicmd v edit-command-line
 # [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 # Load .bashrc like aliases/custom functions
-. ~/.bashrc
+. "$DOTFILES/.bashrc"
 
 # As getting error in ledger (Error: No argument provided for --pager)
 export PAGER=less
@@ -216,7 +216,7 @@ if command_exists brew && [ -f "$(brew --prefix)/share/google-cloud-sdk/path.zsh
 fi
 
 # zsh-only machine- or person-specific layers (local.d/*.sh already ran via .bashrc)
-for _local_rc in "$HOME"/.config/shell/local.d/*.zsh(N); do
+for _local_rc in "${XDG_CONFIG_HOME:-$HOME/.config}"/shell/local.d/*.zsh(N); do
   source "$_local_rc"
 done
 unset _local_rc
