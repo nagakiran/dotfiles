@@ -1,0 +1,3 @@
+.DS_Store
+# yazi's remote filesystems (hosts, users): provided per machine, e.g. linked from a private repo
+.config/yazi/vfs.toml

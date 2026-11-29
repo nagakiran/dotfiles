@@ -1,0 +1,27 @@
+# Shared git settings, linked as ~/.config/git/config (git's XDG global file).
+#
+# Identity, credential helpers and machine-specific settings go in ~/.gitconfig, which git reads
+# after this file (so it overrides it) and which `git config --global` writes to; install.sh
+# creates an empty one when there is none, so those writes never land in this public file:
+#   git config --global user.name  "Your Name"
+#   git config --global user.email you@example.com
+[status]
+	# Toggle this value if you need to add multiple values in fugitive
+	showuntrackedfiles = normal
+	; showing untracked files seeing fzf-lua git status took more time warning in noevim especially for monorepos
+	; showUntrackedFiles = no
+[filter "lfs"]
+	process = git-lfs filter-process
+	required = true
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+[core]
+	trustctime = false
+	untrackedCache = true
+	preloadIndex = true
+	# Markdown commit bodies: '#' headings would be stripped as comments; auto picks a char the message doesn't use
+	commentChar = auto
+[fetch]
+	writeCommitGraph = true
+[rebase]
+	backend = merge

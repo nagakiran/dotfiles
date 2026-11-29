@@ -1,0 +1,7 @@
+node_modules/
+build/
+dist/
+dist_/
+README.md
+ReadMe.md
+e2e

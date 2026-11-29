@@ -1,0 +1,15 @@
+# Symlinks made by install.sh.
+# <source, repo-relative>   <destination, ~ allowed>
+# A real file at the destination is never overwritten; only an existing symlink is replaced.
+.bashrc                     ~/.bashrc
+.zshrc                      ~/.zshrc
+.p10k.zsh                   ~/.p10k.zsh
+config.zsh                  ~/.oh-my-zsh/custom/config.zsh
+.tmux.conf                  ~/.tmux.conf
+.tigrc                      ~/.tigrc
+.gitconfig                  ~/.config/git/config
+.agignore                   ~/.agignore
+.jq                         ~/.jq
+.bc                         ~/.bc
+.bcrc                       ~/.bcrc
+.config/yazi                ~/.config/yazi

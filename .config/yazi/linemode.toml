@@ -1,0 +1,4 @@
+[[linemode]]
+name = "mtime"
+format = "{mtime:%Y-%m-%d %H:%M}"
+

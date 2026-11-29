@@ -1,0 +1,84 @@
+scale=3;
+define fact(x) {
+  if (x>1) {
+    return (x * fact(x-1))
+  }
+  return (1)
+}
+
+# https://stackoverflow.com/questions/16164925/using-fractional-exponent-with-bc
+define pow(a, b) {
+    if (scale(b) == 0) {
+        return a ^ b;
+    }
+    return e(b*l(a));
+}
+
+# http://www.investopedia.com/articles/03/101503.asp
+# Monthly SIP corpus with 12% return for 5 years - fv(10000,.01,60)
+# As contribution is monthly, need to mention montlhy interest rate
+# $ bcc fv(50000,.01,180)
+define fv(amt,int,period) {
+    return amt*(((1+int)^period) - 1)/int
+}
+
+## fv formula if sip is increased by 10%
+# Input parameters
+sip_amount = 10000  # Initial SIP amount
+years = 10          # Number of years
+annual_return = 12  # Annual return in percent
+sip_increase = 10   # Annual SIP increase in percent
+
+# Call the function
+# sip_returns(sip_amount, years, annual_return, sip_increase)
+# Function to calculate SIP returns
+# bcc sip_returns(1400,18,12,10)        -> 1400/- invested monthly increasing 10% every year [Consider lakh as crore]
+define sip_returns(sip_amount, years, annual_return, sip_increase) {
+    auto monthly_return, total_value, total_invested, month, year, remaining_months
+    
+    # Calculate the monthly return rate
+    monthly_return = pow(1 + annual_return / 100 , 1 / 12) - 1
+
+    # Initialize totals
+    total_value = 0
+    total_invested = 0
+
+    for (year = 0; year < years; year++) {
+        for (month = 0; month < 12; month++) {
+            # Add the SIP amount to the total invested
+            total_invested += sip_amount
+            
+            # Calculate remaining months to grow this SIP installment
+            remaining_months = (years - year) * 12 - month - 1
+
+            # Add the compounded value of this SIP installment to total value
+            total_value += sip_amount * pow(1 + monthly_return , remaining_months)
+        }
+        # Increase the SIP amount by the annual increase rate
+        sip_amount *= (1 + sip_increase / 100)
+    }
+
+    # Print results
+    print "Total Invested: ", total_invested, "\n"
+    print "Total Value: ", total_value, "\n"
+}
+
+# Can be used to check loan eligibility amt given number of periods,installment and interest rate
+# SBI Loan calculation - pv(4356,.75,240)
+# For getting inflation adjusted amount [pv(20000,.5,144) --> 40000.000] considering that amount doubles in 12 years with 6% interest
+define pv(amt,int,period) {
+   return amt * ((1 - ((1+int)^-period))/int)  
+}
+
+# Calculate CAGR
+# Reverse ratio like 175/- became 1650/- in 13 years (CAGR %) ??
+#	CAGR = (Ending Value/Beginning Value)^(1/Number of Years) - 1
+#	$ bcc "pow(1650/175,1/13)-1" = .185		(18.5%)
+define cagr(begin_val,end_val, no_of_years) {
+	return pow(end_val/begin_val,1/no_of_years)-1
+}
+
+# Inflation value, worth of 1 Cr/- down 10 years, with 6% inflation
+# x*.94^10
+
+
