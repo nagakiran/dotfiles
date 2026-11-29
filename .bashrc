@@ -210,16 +210,18 @@ export PATH="${PYENV_ROOT:-$HOME/.pyenv}/bin:$PATH"
 # pyenv virtualenv-init is intentionally excluded: its _pyenv_virtualenv_hook
 # runs `pyenv sh-activate` after every command, adding ~4s per prompt.
 # Use `pyenv activate <name>` manually when needed.
-_PYENV_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/shell/pyenv-init.sh"
+# pyenv emits code for the shell it is asked for, and this file runs in bash and zsh: one cache each
+_PYENV_SH=$([ -n "${ZSH_VERSION:-}" ] && echo zsh || echo bash)
+_PYENV_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/shell/pyenv-init.$_PYENV_SH"
 if command_exists pyenv && [[ ! -f "$_PYENV_CACHE" || "$(command -v pyenv)" -nt "$_PYENV_CACHE" ]]; then
 	mkdir -p "$(dirname "$_PYENV_CACHE")"
 	{
-		pyenv init --path
-		pyenv init -
+		pyenv init --path "$_PYENV_SH"
+		pyenv init - "$_PYENV_SH"
 	} > "$_PYENV_CACHE"
 fi
 [[ -f "$_PYENV_CACHE" ]] && source "$_PYENV_CACHE"
-unset _PYENV_CACHE
+unset _PYENV_CACHE _PYENV_SH
 
 # Byobu is an enhancement for the GNU Screen terminal multiplexer[2] or tmux[3] used with the GNU/Linux operating system that can be used to provide on-screen notification or status, and tabbed multi-window management. It is intended to improve terminal sessions when users connect to remote servers.
 # From catalina update
