@@ -231,8 +231,11 @@ export TERM=xterm-256color
 # export PATH=$HOME/Library/Python/3.9/bin:$PATH
 # export PATH=$HOME/Library/Python/2.7/bin:$PATH
 
-# Created by `pipx` on 2021-10-05 10:09:06
-export PATH="$PATH:$HOME/.local/bin"
+# Created by `pipx` on 2021-10-05 10:09:06. Ahead of the system dirs, not after: on Linux,
+# install.sh puts newer fzf/zoxide/yazi (and a tmux built from source) here to beat apt's.
+export PATH="$HOME/.local/bin:$PATH"
+# Go from the official tarball (go.dev/doc/install); Homebrew's go is already on PATH
+[ -d /usr/local/go/bin ] && export PATH="/usr/local/go/bin:$PATH"
 
 [ -n "$BASH" ] && if command_exists pipx; then
 	eval "$(register-python-argcomplete pipx)"
